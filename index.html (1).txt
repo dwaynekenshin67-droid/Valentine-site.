@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be My Valentine?</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #ff9a9e, #fecfef);
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+    }
+
+    /* Floating Hearts */
+    .heart {
+        position: absolute;
+        bottom: -50px;
+        font-size: 24px;
+        animation: floatUp 6s linear infinite;
+        opacity: 0.7;
+        pointer-events: none;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    .box {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        position: relative;
+        width: 350px;
+        height: 320px;
+        z-index: 2;
+    }
+
+    h1 {
+        color: #ff4d6d;
+    }
+
+    .buttons {
+        margin-top: 30px;
+        position: relative;
+        height: 140px;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.3s;
+        position: absolute;
+    }
+
+    #yesBtn {
+        background-color: #ff4d6d;
+        color: white;
+        left: 60px;
+    }
+
+    #noBtn {
+        background-color: #555;
+        color: white;
+        right: 60px;
+    }
+
+    .message {
+        margin-top: 20px;
+        font-size: 20px;
+        color: #ff4d6d;
+        font-weight: bold;
+        min-height: 40px;
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 480px) {
+        .box {
+            width: 90%;
+            height: 350px;
+            padding: 25px;
+        }
+
+        h1 {
+            font-size: 20px;
+        }
+
+        button {
+            font-size: 16px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div id="heartsContainer"></div>
+
+<div class="box">
+    <h1>Will you be my Valentine? 💘</h1>
+    
+    <div class="buttons">
+        <button id="yesBtn">YES</button>
+        <button id="noBtn">NO</button>
+    </div>
+
+    <div class="message" id="message"></div>
+</div>
+
+<script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const message = document.getElementById("message");
+    const box = document.querySelector(".box");
+    const heartsContainer = document.getElementById("heartsContainer");
+
+    let yesScale = 1;
+    let noScale = 1; // NEW: NO button scale
+    let noClickCount = 0;
+
+    const dramaticMessages = [
+        "Are you sure? 🥺",
+        "Really sure?? 😭",
+        "Don't break my heart 💔",
+        "I'm getting sad... 😢",
+        "This is your last chance 😤",
+        "Just press YES already 😈"
+    ];
+
+    function playPopSound() {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = 600;
+
+        gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.2);
+    }
+
+    function moveNoButton() {
+        const btnRect = noBtn.getBoundingClientRect();
+        const maxX = box.clientWidth - btnRect.width;
+        const maxY = box.clientHeight - btnRect.height - 60;
+
+        const randomX = Math.random() * maxX;
+        const randomY = Math.random() * maxY + 60;
+
+        noBtn.style.left = randomX + "px";
+        noBtn.style.top = randomY + "px";
+
+        // YES gets bigger
+        yesScale += 0.25;
+        yesBtn.style.transform = `scale(${yesScale})`;
+
+        // NEW: NO gets smaller
+        noScale -= 0.1;
+        if (noScale < 0.3) noScale = 0.3; // minimum size
+        noBtn.style.transform = `scale(${noScale})`;
+
+        playPopSound();
+
+        if (noClickCount < dramaticMessages.length) {
+            message.innerHTML = dramaticMessages[noClickCount];
+        } else {
+            message.innerHTML = "Okay fine... you win 😳";
+        }
+
+        noClickCount++;
+    }
+
+    // Desktop hover
+    noBtn.addEventListener("mouseover", moveNoButton);
+
+    // Desktop click
+    noBtn.addEventListener("click", moveNoButton);
+
+    // 📱 Mobile touch support (NEW)
+    noBtn.addEventListener("touchstart", function(e) {
+        e.preventDefault();
+        moveNoButton();
+    });
+
+    yesBtn.addEventListener("click", () => {
+        message.innerHTML = "YAYYYYY 💖 I knew it!! 🥰";
+        noBtn.style.display = "none";
+
+        for (let i = 0; i < 25; i++) {
+            createHeart(true);
+        }
+    });
+
+    function createHeart(burst = false) {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML = "💖";
+
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = Math.random() * 20 + 20 + "px";
+        heart.style.animationDuration = Math.random() * 3 + 3 + "s";
+
+        if (burst) {
+            heart.style.left = "50vw";
+            heart.style.bottom = "50vh";
+        }
+
+        heartsContainer.appendChild(heart);
+
+        setTimeout(() => {
+            heart.remove();
+        }, 6000);
+    }
+
+    setInterval(() => {
+        createHeart();
+    }, 800);
+
+</script>
+
+</body>
+</html>
+\
